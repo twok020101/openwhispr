@@ -1,0 +1,31 @@
+name: whisp
+
+on:
+  push:
+    paths: ["whisp/**", ".github/workflows/whisp.yml"]
+  pull_request:
+    paths: ["whisp/**", ".github/workflows/whisp.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-14 # Apple Silicon
+    defaults:
+      run:
+        working-directory: whisp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: whisp
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: ./target/release/whisp --help && ./target/release/whisp models list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whisp-macos-arm64
+          path: whisp/target/release/whisp
